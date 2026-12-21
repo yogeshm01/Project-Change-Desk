@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createClient } from "../lib/client.mjs";
+import { createClient } from "../backend/lib/client.mjs";
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 const pooled = new URL(process.env.DATABASE_URL);

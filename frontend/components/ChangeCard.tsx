@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock3, XCircle } from "lucide-react";
-import type { changesFor } from "../lib/decisions";
+import type { changesFor } from "../../backend/lib/decisions";
 import { DecisionForm } from "./Actions";
 export function Badge({ status }: { status: string }) {
   const Icon =

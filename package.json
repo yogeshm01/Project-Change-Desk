@@ -8,7 +8,7 @@
     "start": "next start",
     "db": "node scripts/db.mjs",
     "migrate": "prisma migrate deploy",
-    "seed": "node prisma/seed.mjs",
+    "seed": "node backend/prisma/seed.mjs",
     "test": "vitest run",
     "check": "tsc --noEmit",
     "postinstall": "prisma generate",

@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { createClient } from "../lib/client.mjs";
+import { createClient } from "../backend/lib/client.mjs";
 const live = process.argv.includes("--live-browser");
 const schema = "check_" + randomUUID().replaceAll("-", "");
 for (const key of ["DATABASE_URL", "DIRECT_URL"]) {

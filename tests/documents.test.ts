@@ -1,9 +1,9 @@
 import { it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { fields, extract } from "../lib/documents";
+import { fields, extract } from "../backend/lib/documents";
 it("extracts both supplied briefs without changing bytes", async () => {
   for (const n of [1, 2]) {
-    const bytes = readFileSync("fixtures/alpha-project-a-v" + n + ".txt");
+    const bytes = readFileSync("backend/fixtures/alpha-project-a-v" + n + ".txt");
     const parsed = await extract(
       new File([new Uint8Array(bytes)], "brief.txt"),
     );

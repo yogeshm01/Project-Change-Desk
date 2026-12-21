@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 export const [a, b] = [1, 2].map((n) =>
-  readFileSync("fixtures/alpha-project-a-v" + n + ".txt", "utf8"),
+  readFileSync("backend/fixtures/alpha-project-a-v" + n + ".txt", "utf8"),
 );
 export const changes = [
   [

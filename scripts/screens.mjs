@@ -13,7 +13,7 @@ try {
     if (r.status() >= 400) console.log(r.status(), new URL(r.url()).pathname);
   });
   const snap = async (name) => {
-    await page.screenshot({ path: "docs/" + name + ".png", fullPage: true });
+    await page.screenshot({ path: "docs/screenshots/" + name + ".png", fullPage: true });
   };
   await page.goto(origin + "/login", { waitUntil: "networkidle" });
   await snap("login");

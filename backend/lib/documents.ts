@@ -71,7 +71,7 @@ export async function samplesFor(projectName: string) {
       async (name) => ({
         name: name + ".txt",
         text: await readFile(
-          process.cwd() + "/fixtures/" + name + ".txt",
+          process.cwd() + "/backend/fixtures/" + name + ".txt",
           "utf8",
         ),
       }),

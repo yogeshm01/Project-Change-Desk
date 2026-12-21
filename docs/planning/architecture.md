@@ -54,28 +54,24 @@ Initialize baseline facts from V1's labelled fields. Never promote an entire rev
 ## Repository layout
 
 ```text
-app/
-  layout.tsx, globals.css, error.tsx, not-found.tsx
-  [[...view]]/page.tsx         server-rendered login and role-based screens
-  api/[...path]/route.ts       HTTP dispatch, origin checks and error handling
-components/
-  Actions.tsx, Blueprint.tsx, ChangeCard.tsx, UploadForm.tsx, VersionHistory.tsx
-lib/
-  client.mjs, db.ts, session.ts, policy.ts
-  documents.ts, comparisons.ts, decisions.ts
-  ai/groq.ts, ai/evidence.ts
-prisma/
-  schema.prisma, migrations/, seed.mjs
-scripts/
-  setup.mjs, connect-neon.mjs, db.mjs, live.mjs
-  integration.mjs, auth-check.mjs, browser-flow.mjs, screens.mjs
-fixtures/                      three TXT files from PRD.md
-tests/
-  documents.test.ts, workflow.test.ts, parsing.test.ts, live.test.ts, sample.mjs
-docs/                          backup screenshots
-.env.example, .gitignore, README.md, memory.md, prisma.config.ts
-package.json, package-lock.json, tsconfig.json
-PRD.md, architecture.md, rules.md, Phases.md, desgin.md
+app/                       Next.js routing and root layout
+frontend/
+  screens/                  Workspace, ErrorPage, NotFound
+  components/               shared controls, change cards, uploads, history
+  styles/                   globals.css
+backend/
+  api/                      handler.ts for all API routes
+  lib/                      policy, sessions, database and workflows
+    ai/                     Groq client and evidence validation
+  prisma/                   schema.prisma, migrations and seed.mjs
+  fixtures/                 three synthetic briefs
+scripts/                    setup, database, checks and browser automation
+tests/                      Vitest tests and sample responses
+docs/
+  planning/                 PRD, architecture, rules, phases, design and memory
+  screenshots/              live and simulated backup images
+.env.example, .gitignore, README.md, prisma.config.ts
+package.json, package-lock.json, tsconfig.json, next.config.mjs, postcss.config.mjs
 ```
 
 Provision each new tenant through the same idempotent seed or onboarding service. Insert configuration, project and hashed user credentials. For 100 organisations, retain one deployment, index tenant and status queries, monitor per-tenant usage and test isolation continuously.

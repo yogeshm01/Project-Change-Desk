@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
 import { a, b } from "./sample.mjs";
-import { askGroq } from "../lib/ai/groq";
-import { verify } from "../lib/ai/evidence";
+import { askGroq } from "../backend/lib/ai/groq";
+import { verify } from "../backend/lib/ai/evidence";
 it.skipIf(process.env.LIVE_GROQ !== "1")(
   "checks real Groq evidence on synthetic briefs",
   async () => {

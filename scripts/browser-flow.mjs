@@ -96,7 +96,7 @@ try {
   async function backup(name) {
     if (live)
       return page.screenshot({
-        path: "docs/live-" + name + ".png",
+        path: "docs/screenshots/live-" + name + ".png",
         fullPage: true,
       });
     await page.evaluate(() => {
@@ -108,7 +108,7 @@ try {
       document.body.prepend(el);
     });
     await page.screenshot({
-      path: "docs/rehearsal-" + name + ".png",
+      path: "docs/screenshots/rehearsal-" + name + ".png",
       fullPage: true,
     });
     await page.locator("#test-label").evaluate((el) => el.remove());
@@ -119,7 +119,7 @@ try {
     if (n === 1)
       await page
         .locator("input[type=file]")
-        .setInputFiles("fixtures/alpha-project-a-v1.txt");
+        .setInputFiles("backend/fixtures/alpha-project-a-v1.txt");
     else {
       const doc = await browser.newPage();
       const { b } = await import("../tests/sample.mjs");

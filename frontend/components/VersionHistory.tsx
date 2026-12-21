@@ -1,5 +1,5 @@
 import { FileText } from "lucide-react";
-import type { versions } from "../lib/documents";
+import type { versions } from "../../backend/lib/documents";
 export function VersionHistory({
   items,
 }: {

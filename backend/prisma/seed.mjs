@@ -41,7 +41,7 @@ try {
     }
   }
   const filename = "beta-project-b-v1.txt",
-    bytes = readFileSync("fixtures/" + filename),
+    bytes = readFileSync("backend/fixtures/" + filename),
     text = bytes.toString();
   const scope = { org: "beta", project: "B", number: 1 };
   await db.$transaction(async (tx) => {

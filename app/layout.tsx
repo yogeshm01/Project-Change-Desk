@@ -1,4 +1,4 @@
-import "./globals.css";
+import "@/frontend/styles/globals.css";
 export const metadata = { title: "Project Change Desk" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

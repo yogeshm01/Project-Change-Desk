@@ -1,13 +1,13 @@
 import { vi } from "vitest";
-import { compare, retry } from "../lib/comparisons";
-import { askGroq } from "../lib/ai/groq";
+import { compare, retry } from "../backend/lib/comparisons";
+import { askGroq } from "../backend/lib/ai/groq";
 import { changes } from "./sample.mjs";
-import { Problem, projectFor } from "../lib/policy";
-import { changesFor, decide, alertsFor } from "../lib/decisions";
-vi.mock("../lib/ai/groq", () => ({ askGroq: vi.fn() }));
+import { Problem, projectFor } from "../backend/lib/policy";
+import { changesFor, decide, alertsFor } from "../backend/lib/decisions";
+vi.mock("../backend/lib/ai/groq", () => ({ askGroq: vi.fn() }));
 import { it, expect } from "vitest";
-import { db } from "../lib/db";
-import { upload, versions } from "../lib/documents";
+import { db } from "../backend/lib/db";
+import { upload, versions } from "../backend/lib/documents";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 it.skipIf(!process.env.DESK_TEST)(
@@ -17,7 +17,7 @@ it.skipIf(!process.env.DESK_TEST)(
       where: { email: "designer@alpha.test" },
     });
     const read = (n: number) =>
-      readFileSync("fixtures/alpha-project-a-v" + n + ".txt", "utf8");
+      readFileSync("backend/fixtures/alpha-project-a-v" + n + ".txt", "utf8");
     await upload(designer, "A", new File([read(1)], "first.txt"));
     const browser = await chromium.launch();
     try {
