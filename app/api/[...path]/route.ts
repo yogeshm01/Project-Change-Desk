@@ -1,3 +1,4 @@
+import {upload,versions} from '@/lib/documents'
 import {NextRequest,NextResponse} from 'next/server'
 import {current,login,logout,limit} from '@/lib/session'
 import {db} from '@/lib/db'
@@ -29,7 +30,13 @@ if(resource==='projects'){
  if(!id&&!post)return NextResponse.json(await db.project.findMany({where:{org}}))
  const p=await projectFor(user,id)
  if(!action&&!post)return NextResponse.json(p)
- // versions
+ if(action==='versions'){
+ if(!post)return NextResponse.json(await versions(user,id))
+ allow(user,'Designer')
+ const data=await req.formData()
+ return NextResponse.json(await upload(user,id,data.get('file') as File),{status:201})
+ }
+ // comparisons
 }
 // workflow
 throw new Problem(404,'Resource unavailable')
