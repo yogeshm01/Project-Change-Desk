@@ -43,13 +43,10 @@ export async function extract(file: File) {
   let text: string;
   try {
     if (pdf) {
-      const { PDFParse } = await import("pdf-parse");
-      const parser = new PDFParse({ data: new Uint8Array(bytes) });
-      try {
-        text = (await parser.getText({ pageJoiner: "\n" })).text;
-      } finally {
-        await parser.destroy();
-      }
+      const { extractText } = await import("unpdf");
+      // PDF.js can transfer the buffer. Keep the original bytes for version history.
+      text = (await extractText(new Uint8Array(bytes), { mergePages: true }))
+        .text;
     } else text = new TextDecoder("utf8", { fatal: true }).decode(bytes);
   } catch {
     throw new Problem(
