@@ -23,7 +23,7 @@ async function handle(req: NextRequest) {
       );
       check(
         Number(req.headers.get("content-length") || 0) <=
-          (action === "versions" ? 5300000 : 16384),
+          (action === "versions" ? 4 * 1024 * 1024 + 65536 : 16384),
         413,
         "Request too large.",
       );

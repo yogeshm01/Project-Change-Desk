@@ -17,7 +17,8 @@
     "e2e": "node scripts/integration.mjs --browser",
     "live": "node scripts/live.mjs",
     "verify": "node scripts/verify.mjs",
-    "e2e:live": "node scripts/integration.mjs --live-browser"
+    "e2e:live": "node scripts/integration.mjs --live-browser",
+    "postbuild": "node scripts/check-traces.mjs"
   },
   "keywords": [],
   "author": "",

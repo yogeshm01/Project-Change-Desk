@@ -64,14 +64,21 @@ export default function UploadForm({
       <label className="drop">
         {file ? <FileText /> : <UploadCloud />}
         <strong>{file?.name || "Choose a document"}</strong>
-        <small>TXT or text-based PDF · 5 MB · 30,000 characters</small>
+        <small>TXT or text-based PDF · 4 MiB · 30,000 characters</small>
         <input
           required
           type="file"
           name="file"
           accept=".txt,.pdf"
           onChange={(e) => {
-            setFile(e.target.files?.[0]);
+            const selected = e.target.files?.[0];
+            if (selected && selected.size > 4 * 1024 * 1024) {
+              e.target.value = "";
+              setFile(undefined);
+              setMsg("Choose a file up to 4 MiB.");
+              return;
+            }
+            setFile(selected);
             setMsg("");
           }}
         />

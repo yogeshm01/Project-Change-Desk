@@ -29,7 +29,7 @@ export function fields(text: string) {
 
 export async function extract(file: File) {
   check(file instanceof File && file.size > 0, 400, "Choose a non-empty file.");
-  check(file.size <= 5 * 1024 * 1024, 413, "Choose a file under 5 MB.");
+  check(file.size <= 4 * 1024 * 1024, 413, "Choose a file up to 4 MiB.");
   const bytes = Buffer.from(await file.arrayBuffer());
   const pdf = file.name.toLowerCase().endsWith(".pdf");
   const mime = pdf ? "application/pdf" : "text/plain";
