@@ -1,3 +1,4 @@
+import {decide,changesFor,alertsFor} from '@/lib/decisions'
 import {compare,retry} from '@/lib/comparisons'
 import {upload,versions} from '@/lib/documents'
 import {NextRequest,NextResponse} from 'next/server'
@@ -40,7 +41,9 @@ if(resource==='projects'){
  if(post&&action==='comparisons')return NextResponse.json(await compare(user,id,await req.json()))
 }
 if(post&&resource==='comparisons'&&action==='retry')return NextResponse.json(await retry(user,id))
-// workflow
+if(post&&resource==='changes'&&action==='decision')return NextResponse.json(await decide(user,id,await req.json()))
+if(!post&&resource==='changes'&&!id)return NextResponse.json(await changesFor(user,req.nextUrl.searchParams.get('status')||undefined,req.nextUrl.searchParams.get('project')||undefined))
+if(!post&&resource==='notifications'&&!id)return NextResponse.json(await alertsFor(user))
 throw new Problem(404,'Resource unavailable')
 }catch(e){
 if(e instanceof Problem)return NextResponse.json({error:e.message},{status:e.status})
