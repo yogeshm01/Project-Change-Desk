@@ -1,3 +1,4 @@
+import {compare,retry} from '@/lib/comparisons'
 import {upload,versions} from '@/lib/documents'
 import {NextRequest,NextResponse} from 'next/server'
 import {current,login,logout,limit} from '@/lib/session'
@@ -36,8 +37,9 @@ if(resource==='projects'){
  const data=await req.formData()
  return NextResponse.json(await upload(user,id,data.get('file') as File),{status:201})
  }
- // comparisons
+ if(post&&action==='comparisons')return NextResponse.json(await compare(user,id,await req.json()))
 }
+if(post&&resource==='comparisons'&&action==='retry')return NextResponse.json(await retry(user,id))
 // workflow
 throw new Problem(404,'Resource unavailable')
 }catch(e){
