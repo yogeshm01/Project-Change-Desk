@@ -19,7 +19,7 @@ Deploy **one Next.js project**. Set the hosting root to the repository root (`.`
 
 ## Current workspace
 
-The local Next.js app uses Neon for its database. The initial implementation and verification took about 27 minutes (0.45 hours). The local PostgreSQL instance is for tests. The direct Groq check and full browser run passed with a live key. See the [live review](docs/screenshots/live-review.png) and [Marketing alert](docs/screenshots/live-alert.png). This workspace has no public deployment or Git remote by request. See docs/planning/memory.md for the latest verification status.
+The local Next.js app uses Neon for its database. The initial implementation and verification took about 27 minutes (0.45 hours). The local PostgreSQL instance is for tests. The direct Groq check and full browser run passed with a live key. See the [live review](docs/screenshots/live-review.png) and [Marketing alert](docs/screenshots/live-alert.png). This workspace has no public deployment or Git remote by request.
 
 ## Run from a clean checkout
 
@@ -48,7 +48,7 @@ Share only the appropriate account details through a secure channel. Never share
 2. Expect changes to the facade, clubhouse area and sales gallery opening. The apartment mix must be absent. Review evidence on both sides. Suggested actions and department assignments are inferences.
 3. Sign in as Alpha Reviewer. Approve a change assigned to Marketing with a comment, reject another and leave one pending. Verify each status tab and the current fact list.
 4. Sign in as Marketing. Check approved changes and notifications. Rejected and pending revisions, internal comments and raw briefs remain private.
-5. As Beta Reviewer visit `/projects/A` and `/api/projects/A`. Both deny access. A Designer attempting the decision API receives 403. See [Phases.md](docs/planning/Phases.md) for interview timing.
+5. As Beta Reviewer visit `/projects/A` and `/api/projects/A`. Both deny access. A Designer attempting the decision API receives 403.
 
 ## Architecture
 
@@ -59,7 +59,7 @@ Browser → Next.js pages / route handlers → session and role checks
 Reviewer → atomic decision → current fact + department alerts
 ```
 
-[Architecture](docs/planning/architecture.md) · [Prisma schema](backend/prisma/schema.prisma) · [Migration](backend/prisma/migrations/001_initial/migration.sql) · [Implementation log](docs/planning/memory.md)
+[Architecture](docs/planning/architecture.md) · [Prisma schema](backend/prisma/schema.prisma) · [Migration](backend/prisma/migrations/001_initial/migration.sql)
 
 Tenant identity comes from a hashed server session. Queries include the tenant, and composite foreign keys constrain related records. The first document supplies the baseline. Later versions are immutable proposals. Approval checks the old fact and revision number in a transaction, preventing duplicates or stale overwrites. Rejections retain history. Only approved facts and alerts are exposed to department accounts.
 
@@ -96,9 +96,9 @@ Inspect server logs for request IDs, latency, status and token counts. Compare f
 - To onboard a tenant, add a unique organisation and project configuration in backend/prisma/seed.mjs, set the role passwords and add approved synthetic fixtures to the demo allowlist. Beta illustrates this path. For scale, automate provisioning, add database row-level security, shared queue workers, monitoring, retention policies, pagination and tenant quotas.
 - Demo input is limited to the supplied briefs after whitespace normalization. TXT must be UTF-8. Text PDFs must yield the same labelled content. Maximum 5 MiB and 30,000 extracted characters. No OCR, BIM, CAD, email or WhatsApp. Decisions are final in this demo. Sessions expire after eight hours.
 - Codex assisted with planning, application code, tests, visual styling and documentation. Groq supplies runtime comparison suggestions. Next.js, React, Tailwind, Lucide, Prisma, node-postgres, bcryptjs, Zod, pdf-parse, Groq SDK, embedded-postgres, Vitest and Playwright are third-party dependencies. Exact versions are locked in package-lock.json. The candidate is responsible for explaining and modifying the submission live.
-- See [backup screenshots](docs/screenshots/) and [memory.md](docs/planning/memory.md) for actual elapsed time, verification and remaining external dependencies.
+- See [backup screenshots](docs/screenshots/) for the application screens and live comparison results.
 
 
 ### Backup demonstration
 
-The [retry](docs/screenshots/rehearsal-retry.png), [review queue](docs/screenshots/rehearsal-review.png) and [Marketing notification](docs/screenshots/rehearsal-alert.png) screenshots come from a production browser test with simulated Groq responses. They illustrate the workflow without claiming a live model result.
+Run `npm run e2e` after building to generate local retry, review and notification screenshots with simulated Groq responses. Git ignores these rehearsal images.

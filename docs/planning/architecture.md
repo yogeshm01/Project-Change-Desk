@@ -2,7 +2,7 @@
 
 ## Stack and boundaries
 
-Use one TypeScript Next.js App Router application with React, Tailwind CSS and Node.js route handlers running locally, ready for a later Vercel deployment. Use Neon PostgreSQL through Prisma for persistent relational storage. Use Vitest for automated tests. See [rules.md](rules.md) for dependency choices.
+Use one TypeScript Next.js App Router application with React, Tailwind CSS and Node.js route handlers running locally, ready for a later Vercel deployment. Use Neon PostgreSQL through Prisma for persistent relational storage. Use Vitest for automated tests. See [package.json](../../package.json) for dependencies.
 
 ```text
 Browser → Next.js pages and forms → Node.js handlers → session and policy checks
@@ -68,7 +68,7 @@ backend/
 scripts/                    setup, database, checks and browser automation
 tests/                      Vitest tests and sample responses
 docs/
-  planning/                 PRD, architecture, rules, phases, design and memory
+  planning/                 architecture guide
   screenshots/              live and simulated backup images
 .env.example, .gitignore, README.md, prisma.config.ts
 package.json, package-lock.json, tsconfig.json, next.config.mjs, postcss.config.mjs

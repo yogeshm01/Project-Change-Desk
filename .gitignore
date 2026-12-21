@@ -8,3 +8,11 @@ node_modules/
 *.log
 .DS_Store
 next-env.d.ts
+
+# Local AI instructions and development notes
+/AGENTS.md
+/docs/planning/*
+!/docs/planning/architecture.md
+
+# Simulated browser runs (retain live assessment screenshots)
+/docs/screenshots/rehearsal-*.png
