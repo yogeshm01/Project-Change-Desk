@@ -100,6 +100,12 @@ export async function upload(user: Actor, project: string, file: File) {
   values.delete("Project");
   const org = user.org;
   return db.$transaction(async (tx) => {
+    // Raw SQL does not inherit the adapter's schema qualification.
+    const schema = new URL(process.env.DATABASE_URL!).searchParams.get(
+      "schema",
+    );
+    if (schema)
+      await tx.$queryRaw`SELECT set_config('search_path',quote_ident(${schema}),true)`;
     await tx.$queryRaw`SELECT id FROM "Project" WHERE id=${project} AND org=${org} FOR UPDATE`;
     const previous = await tx.version.findFirst({
       where: { org, project },

@@ -6,7 +6,7 @@ Two independent real-estate clients use one application to compare revisions, ap
 
 ## Current workspace
 
-The local Next.js app uses Neon for its database. The initial implementation and verification took about 27 minutes (0.45 hours). The local PostgreSQL instance is for tests. Live Groq verification requires the missing test key. This workspace has no public deployment or Git remote by request. See memory.md for the latest verification status.
+The local Next.js app uses Neon for its database. The initial implementation and verification took about 27 minutes (0.45 hours). The local PostgreSQL instance is for tests. The direct Groq check and full browser run passed with a live key. See the [live review](docs/live-review.png) and [Marketing alert](docs/live-alert.png). This workspace has no public deployment or Git remote by request. See memory.md for the latest verification status.
 
 ## Run from a clean checkout
 
@@ -65,10 +65,11 @@ The model has no tools or approval privileges. The server checks exact quoted la
 | `npm run build && npm run e2e` | Runs the production app on port 31378 against a temporary local schema and a loopback mock Groq endpoint. Simulates a 504 then completes the workflow through Chromium |
 | `node scripts/auth-check.mjs` | Checks both reviewer sessions, cross-tenant denials and logout on the running local app |
 | `node scripts/screens.mjs` | Refreshes desktop and mobile backup screenshots on the local demo |
+| `npm run build && npm run e2e:live` | Runs the full Chromium workflow against Groq and a temporary Neon schema. Uses real quota, writes live screenshots and drops the temporary schema on exit. |
 | `npm run live` | Sends the two synthetic Alpha briefs to the real Groq endpoint and validates all three changes. Consumes quota |
 | `npm audit` | Dependency report |
 
-Integration and browser tests use `TEST_DATABASE_URL` on loopback port 55438. They create and drop only their own random schema. The live check uses the configured application database for provider cooldowns. Never point test scripts at client systems.
+Offline integration and browser tests use `TEST_DATABASE_URL` on loopback port 55438. They create and drop only their own random schema. The live check uses the configured application database for provider cooldowns. Never point test scripts at client systems.
 
 ## Cost and troubleshooting
 

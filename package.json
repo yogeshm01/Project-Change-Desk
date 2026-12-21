@@ -16,7 +16,8 @@
     "browser": "node scripts/browser-flow.mjs",
     "e2e": "node scripts/integration.mjs --browser",
     "live": "node scripts/live.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "e2e:live": "node scripts/integration.mjs --live-browser"
   },
   "keywords": [],
   "author": "",

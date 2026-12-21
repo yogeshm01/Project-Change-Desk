@@ -5,8 +5,9 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { changes } from "../tests/sample.mjs";
+const live = process.env.DESK_TEST === "live";
 if (
-  process.env.DESK_TEST !== "1" ||
+  (!live && process.env.DESK_TEST !== "1") ||
   !new URL(process.env.DATABASE_URL).searchParams
     .get("schema")
     ?.startsWith("check_")
@@ -28,8 +29,10 @@ const mock = createServer(async (req, res) => {
     }),
   );
 });
-mock.listen(0, "127.0.0.1");
-await once(mock, "listening");
+if (!live) {
+  mock.listen(0, "127.0.0.1");
+  await once(mock, "listening");
+}
 const port = 31378;
 const origin = "http://127.0.0.1:" + port;
 const app = spawn(
@@ -47,8 +50,12 @@ const app = spawn(
     env: {
       ...process.env,
       APP_ORIGIN: origin,
-      GROQ_API_KEY: "test-only",
-      GROQ_BASE_URL: "http://127.0.0.1:" + mock.address().port,
+      ...(live
+        ? {}
+        : {
+            GROQ_API_KEY: "test-only",
+            GROQ_BASE_URL: "http://127.0.0.1:" + mock.address().port,
+          }),
     },
   },
 );
@@ -68,15 +75,17 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 900 },
   });
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(live ? 35000 : 10000);
   page.on("pageerror", (err) => console.log(err.message.slice(0, 120)));
   const button = (name) => page.getByRole("button", { name, exact: true });
-  async function login(role) {
+  async function login(role, org = "alpha") {
     await page.goto(origin + "/login");
-    await page.getByLabel("Work email").fill(role + "@alpha.test");
+    await page.getByLabel("Work email").fill(role + "@" + org + ".test");
     await page
       .locator("input[name=password]")
-      .fill(process.env["ALPHA_" + role.toUpperCase() + "_PASSWORD"]);
+      .fill(
+        process.env[org.toUpperCase() + "_" + role.toUpperCase() + "_PASSWORD"],
+      );
     await button("Sign in").click();
     await page.waitForURL("**/dashboard");
   }
@@ -85,6 +94,11 @@ try {
     await page.waitForURL("**/login");
   }
   async function backup(name) {
+    if (live)
+      return page.screenshot({
+        path: "docs/live-" + name + ".png",
+        fullPage: true,
+      });
     await page.evaluate(() => {
       const el = document.createElement("div");
       el.id = "test-label";
@@ -122,13 +136,26 @@ try {
   }
   await page.reload();
   await button("Compare with Groq").click();
-  await page.getByText(/Analysis paused/).waitFor();
-  await backup("retry");
-  await button("Retry analysis").click();
+  if (!live) {
+    await page.getByText(/Analysis paused/).waitFor();
+    await backup("retry");
+    await button("Retry analysis").click();
+  }
   await page.getByText("3 changes detected").waitFor();
   assert.equal(await page.getByText(/Analysis timed out/).count(), 0);
   const result = await page.request.get(origin + "/api/changes");
-  const first = (await result.json())[0];
+  const findings = await result.json();
+  assert.equal(findings.length, 3);
+  for (const expected of changes) {
+    const item = findings.find((c) => c.field === expected.field);
+    assert.equal(item.status, "pending");
+    assert.equal(item.oldValue, expected.oldValue);
+    assert.equal(item.newValue, expected.newValue);
+  }
+  const first = findings.find((c) => c.field === "Entrance facade");
+  assert(first.affectedDepartments.includes("Marketing"));
+  console.log("Three correct pending changes");
+
   const denied = await page.request.post(
     origin + "/api/changes/" + first.id + "/decision",
     {
@@ -137,6 +164,24 @@ try {
     },
   );
   assert.equal(denied.status(), 403);
+  await logout();
+  await login("reviewer", "beta");
+  assert.equal(
+    (await page.request.get(origin + "/api/projects/A")).status(),
+    404,
+  );
+  assert.equal(
+    (
+      await page.request.post(
+        origin + "/api/changes/" + first.id + "/decision",
+        {
+          headers: { origin },
+          data: { comment: "Wrong tenant", verdict: "approved" },
+        },
+      )
+    ).status(),
+    404,
+  );
   await logout();
   await login("reviewer");
   await page.goto(origin + "/review");
@@ -150,6 +195,34 @@ try {
     await card.getByRole("button", { name: verdict }).click();
     await card.waitFor({ state: "detached" });
   }
+  const history = await (
+    await page.request.get(origin + "/api/changes")
+  ).json();
+  for (const [field, status] of [
+    ["Entrance facade", "approved"],
+    ["Clubhouse area", "rejected"],
+    ["Sales gallery opening", "pending"],
+  ]) {
+    const row = history.find((c) => c.field === field);
+    assert.equal(row.status, status);
+    if (status !== "pending")
+      assert.equal(row.decision.comment, "Checked both documents.");
+  }
+  assert.equal(
+    (
+      await page.request.post(
+        origin + "/api/changes/" + first.id + "/decision",
+        {
+          headers: { origin },
+          data: { comment: "Duplicate", verdict: "approved" },
+        },
+      )
+    ).status(),
+    409,
+  );
+  console.log(
+    "Tenant, role, decision history and duplicate protections passed",
+  );
   await logout();
   await login("marketing");
   await page.goto(origin + "/notifications");
@@ -161,10 +234,27 @@ try {
   assert(
     !/Checked both|1,350|22 March/.test(await page.locator("body").innerText()),
   );
-  assert.equal(attempts, 2);
-  console.log("Production browser flow passed using a local mock provider.");
+  await page.goto(origin + "/projects/A");
+  const facts = await page.locator("body").innerText();
+  for (const value of [
+    "terracotta",
+    "1,200 sqm",
+    "15 March 2027",
+    "2 and 3 BHK",
+  ])
+    assert(facts.includes(value));
+  assert.equal(
+    (await page.request.get(origin + "/api/projects/A/versions")).status(),
+    403,
+  );
+  await logout();
+  if (live) console.log("Live Groq and Neon browser workflow passed");
+  else {
+    assert.equal(attempts, 2);
+    console.log("Production browser flow passed using a local mock provider.");
+  }
 } finally {
   await browser?.close();
   app.kill();
-  mock.close();
+  if (!live) mock.close();
 }
