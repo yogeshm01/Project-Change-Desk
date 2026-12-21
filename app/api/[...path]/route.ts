@@ -1,0 +1,44 @@
+import {NextRequest,NextResponse} from 'next/server'
+import {current,login,logout,limit} from '@/lib/session'
+import {db} from '@/lib/db'
+import {check,Problem,projectFor,allow} from '@/lib/policy'
+import {ZodError} from 'zod'
+export const maxDuration=45
+async function handle(req:NextRequest){
+try{
+const post=req.method==='POST'
+const [, ,resource,id,action,extra]=req.nextUrl.pathname.split('/')
+check(!extra)
+if(post){
+ const origin=req.headers.get('origin')
+ check(origin&&origin===(process.env.APP_ORIGIN||req.nextUrl.protocol+'//'+req.headers.get('host')),403,'Invalid request origin.')
+ check(Number(req.headers.get('content-length')||0)<=(action==='versions'?5300000:16384),413,'Request too large.')
+ if(resource==='auth'&&id==='login'){
+ await limit('signin:'+(req.headers.get('x-vercel-forwarded-for')||'local'),80,300)
+ const data=await req.json()
+ await login(data.email,data.password)
+ return NextResponse.json({ok:true})
+ }
+ if(resource==='auth'&&id==='logout'){await logout();return NextResponse.json({ok:true})}
+}
+const user=await current()
+check(user,401,'Sign in to continue.')
+allow(user,'Reviewer','Designer','Marketing','Sales')
+const org=user.org
+if(resource==='projects'){
+ if(!id&&!post)return NextResponse.json(await db.project.findMany({where:{org}}))
+ const p=await projectFor(user,id)
+ if(!action&&!post)return NextResponse.json(p)
+ // versions
+}
+// workflow
+throw new Problem(404,'Resource unavailable')
+}catch(e){
+if(e instanceof Problem)return NextResponse.json({error:e.message},{status:e.status})
+if(e instanceof ZodError||e instanceof SyntaxError)return NextResponse.json({error:'Check your input.'},{status:400})
+const ref=crypto.randomUUID()
+console.error('Request failed',ref,e instanceof Error?e.name:'unknown')
+return NextResponse.json({error:'Request failed. Reference '+ref},{status:500})
+}
+}
+export {handle as POST,handle as GET}

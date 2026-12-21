@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Organisation {
+  id       String    @id
+  name     String
+  color    String
+  projects Project[]
+  users    User[]
+}
+
+model User {
+  id        String       @id @default(cuid())
+  org       String
+  tenant    Organisation @relation(fields: [org], references: [id])
+  email     String       @unique
+  hash      String
+  role      String
+  sessions  Session[]
+  uploads   Version[]
+  decisions Decision[]
+
+  @@unique([org, id])
+}
+
+model Session {
+  token   String   @id
+  expires DateTime
+  userId  String
+  user    User     @relation(fields: [userId], references: [id])
+}
+
+model Limit {
+  id      String   @id
+  count   Int
+  expires DateTime
+}
+
+model Project {
+  id       String       @id
+  org      String
+  tenant   Organisation @relation(fields: [org], references: [id])
+  name     String
+  versions Version[]
+
+  @@unique([org, id])
+}
+
+model Version {
+  id       String       @id @default(cuid())
+  org      String
+  project  String
+  parent   Project      @relation(fields: [org, project], references: [org, id])
+  number   Int
+  filename String
+  mime     String
+  bytes    Bytes
+  text     String
+  author   String?
+  uploader User?        @relation(fields: [org, author], references: [org, id])
+  created  DateTime     @default(now())
+  oldPairs Comparison[] @relation("old")
+  newPairs Comparison[] @relation("new")
+  facts    Fact[]
+
+  @@unique([org, project, number])
+}
+
+model Fact {
+  org     String
+  project String
+  field   String
+  value   String
+  number  Int
+  source  Version @relation(fields: [org, project, number], references: [org, project, number])
+
+  @@id([org, project, field])
+}
+
+model Comparison {
+  id      String   @id @default(cuid())
+  org     String
+  project String
+  from    Int
+  to      Int
+  old     Version  @relation("old", fields: [org, project, from], references: [org, project, number])
+  revised Version  @relation("new", fields: [org, project, to], references: [org, project, number])
+  status  String   @default("pending")
+  attempt Int      @default(0)
+  started DateTime @default(now())
+  error   String?
+  model   String?
+  usage   Json?
+  changes Change[]
+
+  @@unique([org, project, from, to])
+  @@unique([org, project, id])
+}
+
+model Change {
+  id                  String         @id @default(cuid())
+  org                 String
+  project             String
+  pair                String
+  comparison          Comparison     @relation(fields: [org, project, pair], references: [org, project, id])
+  field               String
+  oldValue            String
+  newValue            String
+  oldEvidence         String
+  newEvidence         String
+  affectedDepartments String[]
+  suggestedAction     String
+  impactInferred      Boolean
+  uncertain           Boolean
+  reason              String?
+  status              String         @default("pending")
+  decision            Decision?
+  alerts              Notification[]
+
+  @@unique([pair, field])
+  @@unique([org, project, id])
+  @@index([org, status])
+}
+
+model Decision {
+  id       String   @id @default(cuid())
+  org      String
+  project  String
+  changeId String   @unique
+  change   Change   @relation(fields: [org, project, changeId], references: [org, project, id])
+  author   String
+  reviewer User     @relation(fields: [org, author], references: [org, id])
+  verdict  String
+  comment  String
+  created  DateTime @default(now())
+
+  @@unique([org, project, changeId])
+}
+
+model Notification {
+  id         String   @id @default(cuid())
+  org        String
+  project    String
+  changeId   String
+  change     Change   @relation(fields: [org, project, changeId], references: [org, project, id])
+  department String
+  created    DateTime @default(now())
+
+  @@unique([changeId, department])
+  @@index([org, department])
+}
