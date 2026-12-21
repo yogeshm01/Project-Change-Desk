@@ -84,6 +84,21 @@ try {
     await button("Sign out").click();
     await page.waitForURL("**/login");
   }
+  async function backup(name) {
+    await page.evaluate(() => {
+      const el = document.createElement("div");
+      el.id = "test-label";
+      el.innerText = "Browser rehearsal · Simulated AI response";
+      el.style.cssText =
+        "text-align:center;background:#fff2cd;color:#614700;padding:8px;font:14px system-ui";
+      document.body.prepend(el);
+    });
+    await page.screenshot({
+      path: "docs/rehearsal-" + name + ".png",
+      fullPage: true,
+    });
+    await page.locator("#test-label").evaluate((el) => el.remove());
+  }
   await login("designer");
   await page.getByText("Manage briefs").click();
   for (const n of [1, 2]) {
@@ -95,13 +110,11 @@ try {
       const doc = await browser.newPage();
       const { b } = await import("../tests/sample.mjs");
       await doc.setContent("<p>" + b + "</p>");
-      await page
-        .locator("input[type=file]")
-        .setInputFiles({
-          name: "revised.pdf",
-          mimeType: "application/pdf",
-          buffer: await doc.pdf(),
-        });
+      await page.locator("input[type=file]").setInputFiles({
+        name: "revised.pdf",
+        mimeType: "application/pdf",
+        buffer: await doc.pdf(),
+      });
       await doc.close();
     }
     await button("Upload version").click();
@@ -110,8 +123,10 @@ try {
   await page.reload();
   await button("Compare with Groq").click();
   await page.getByText(/Analysis paused/).waitFor();
+  await backup("retry");
   await button("Retry analysis").click();
   await page.getByText("3 changes detected").waitFor();
+  assert.equal(await page.getByText(/Analysis timed out/).count(), 0);
   const result = await page.request.get(origin + "/api/changes");
   const first = (await result.json())[0];
   const denied = await page.request.post(
@@ -125,6 +140,7 @@ try {
   await logout();
   await login("reviewer");
   await page.goto(origin + "/review");
+  await backup("review");
   for (const [field, verdict] of [
     ["Entrance facade", "Approve"],
     ["Clubhouse area", "Reject"],
@@ -139,6 +155,7 @@ try {
   await page.goto(origin + "/notifications");
   await page.getByText("Entrance facade updated").waitFor();
   assert.equal(await page.locator("article").count(), 1);
+  await backup("alert");
   await page.goto(origin + "/approved");
   assert.equal(await page.locator("article").count(), 1);
   assert(

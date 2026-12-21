@@ -107,30 +107,38 @@ export default async function Page({ params, searchParams }: Props) {
     status && ["pending", "approved", "rejected"].includes(status)
       ? status
       : "pending";
-  const items = await changesFor(
-    u,
-    view === "review" ? filter : view === "approved" ? "approved" : undefined,
-    project,
-  );
-  const notifications = internal ? [] : await alertsFor(u);
-  const pending = internal
-    ? await db.change.count({ where: { org, status: "pending" } })
-    : 0;
-  const history = p && internal ? await versions(u, p.id) : [];
-  const pairs =
-    p && internal
-      ? await db.comparison.findMany({
-          where: { org, project: p.id },
-          orderBy: { started: "desc" },
-          include: { _count: { select: { changes: true } } },
-        })
-      : [];
-  const facts = p
-    ? await db.fact.findMany({
-        where: { org, project: p.id },
-        orderBy: { field: "asc" },
-      })
-    : [];
+  const [items, notifications, pending, history, pairs, facts] =
+    await Promise.all([
+      ["dashboard", "review", "approved"].includes(view)
+        ? changesFor(
+            u,
+            view === "review"
+              ? filter
+              : view === "approved"
+                ? "approved"
+                : undefined,
+            typeof project === "string" ? project : undefined,
+          )
+        : [],
+      !internal && ["dashboard", "notifications"].includes(view)
+        ? alertsFor(u)
+        : [],
+      internal ? db.change.count({ where: { org, status: "pending" } }) : 0,
+      p && internal ? versions(u, p.id) : [],
+      p && internal
+        ? db.comparison.findMany({
+            where: { org, project: p.id },
+            orderBy: { started: "desc" },
+            include: { _count: { select: { changes: true } } },
+          })
+        : [],
+      p
+        ? db.fact.findMany({
+            where: { org, project: p.id },
+            orderBy: { field: "asc" },
+          })
+        : [],
+    ]);
   const name = (key: string) => projects.find((v) => v.id === key)?.name || "";
   const cards = (
     <div className="cards">
@@ -293,7 +301,11 @@ export default async function Page({ params, searchParams }: Props) {
                     samples={await samplesFor(p.name)}
                   />
                   <Compare
-                    key={history.length}
+                    key={
+                      history.length +
+                      "-" +
+                      pairs.filter((pair) => pair.status === "complete").length
+                    }
                     project={p.id}
                     numbers={history.map((v) => v.number)}
                   />

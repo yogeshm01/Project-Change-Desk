@@ -55,6 +55,7 @@ export async function logout() {
   (await cookies()).delete("desk");
 }
 export async function current() {
+  if (!(await cookies()).has("desk")) return undefined;
   const s = await db.session.findFirst({
     where: { token: await key(), expires: { gt: new Date() } },
     select: {

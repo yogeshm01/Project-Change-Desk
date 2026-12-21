@@ -50,7 +50,8 @@ try {
         origin + (role === "marketing" ? "/review" : "/projects/A"),
       );
       await page.getByText("Page unavailable").waitFor();
-      await page.goto(origin + "/dashboard");
+      await page.getByText("Back to dashboard").click();
+      await page.waitForURL("**/dashboard");
     }
     await page.getByText("Sign out").click();
     await page.waitForURL("**/login");
