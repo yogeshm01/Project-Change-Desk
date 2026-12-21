@@ -35,7 +35,7 @@ async function handle(req: NextRequest) {
           300,
         );
         const data = await req.json();
-        await login(data.email, data.password);
+        await login(data?.email, data?.password);
         return NextResponse.json({ ok: true });
       }
       if (resource === "auth" && id === "logout") {
@@ -55,7 +55,9 @@ async function handle(req: NextRequest) {
       if (action === "versions") {
         if (!post) return NextResponse.json(await versions(user, id));
         allow(user, "Designer");
-        const data = await req.formData();
+        const data = await req.formData().catch(() => {
+          throw new Problem(400, "Choose a valid document.");
+        });
         return NextResponse.json(
           await upload(user, id, data.get("file") as File),
           { status: 201 },

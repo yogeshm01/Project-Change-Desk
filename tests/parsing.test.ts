@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { a, b, changes } from "./sample";
+import { a, b, changes } from "./sample.mjs";
 import { verify } from "../lib/ai/evidence";
 it("requires all three factual changes and ignores unchanged specifications", () => {
   expect(verify(JSON.stringify({ changes }), a, b)).toEqual(changes);

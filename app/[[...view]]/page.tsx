@@ -17,7 +17,7 @@ import {
 import { db } from "@/lib/db";
 import { current } from "@/lib/session";
 import { staff } from "@/lib/policy";
-import { versions } from "@/lib/documents";
+import { versions, samplesFor } from "@/lib/documents";
 import { changesFor, alertsFor } from "@/lib/decisions";
 import { SignIn, SignOut, Compare, Retry } from "@/components/Actions";
 import UploadForm from "@/components/UploadForm";
@@ -288,7 +288,10 @@ export default async function Page({ params, searchParams }: Props) {
             <>
               {designer && (
                 <div className="pair">
-                  <UploadForm project={p.id} />
+                  <UploadForm
+                    project={p.id}
+                    samples={await samplesFor(p.name)}
+                  />
                   <Compare
                     key={history.length}
                     project={p.id}

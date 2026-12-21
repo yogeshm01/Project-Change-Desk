@@ -29,7 +29,7 @@ export async function compare(user: Actor, project: string, input: unknown) {
   });
   if (pair.status === "complete") return { id: pair.id };
   await limit("ai:" + user.id, 8, 300);
-  const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+  const model = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
   const attempt = pair.attempt + 1;
   const claim = await db.comparison.updateMany({
     where: {

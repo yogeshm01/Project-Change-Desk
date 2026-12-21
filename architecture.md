@@ -2,7 +2,7 @@
 
 ## Stack and boundaries
 
-Use one TypeScript Next.js App Router application with React, Tailwind CSS and Node.js route handlers on Vercel. Use Neon PostgreSQL through Prisma for persistent relational storage. Use Vitest for automated tests. See [rules.md](rules.md) for dependency choices.
+Use one TypeScript Next.js App Router application with React, Tailwind CSS and Node.js route handlers running locally, ready for a later Vercel deployment. Use Neon PostgreSQL through Prisma for persistent relational storage. Use Vitest for automated tests. See [rules.md](rules.md) for dependency choices.
 
 ```text
 Browser → Next.js pages and forms → Node.js handlers → session and policy checks
@@ -51,37 +51,31 @@ Initialize baseline facts from V1's labelled fields. Never promote an entire rev
 - GET /api/changes supports permitted status and project filters. POST /api/changes/[id]/decision records review.
 - GET /api/notifications returns department-specific alerts.
 
-## Planned repository layout
+## Repository layout
 
 ```text
 app/
-  layout.tsx, globals.css, page.tsx
-  login/page.tsx
-  (desk)/
-    layout.tsx
-    dashboard/page.tsx
-    projects/[id]/page.tsx
-    review/page.tsx
-    approved/page.tsx
-    notifications/page.tsx
-  api/                         route.ts per endpoint above
+  layout.tsx, globals.css, error.tsx, not-found.tsx
+  [[...view]]/page.tsx         server-rendered login and role-based screens
+  api/[...path]/route.ts       HTTP dispatch, origin checks and error handling
 components/
-  DeskShell.tsx, UploadForm.tsx, VersionHistory.tsx
-  ChangeCard.tsx, DecisionForm.tsx, StatusBadge.tsx, AlertList.tsx
+  Actions.tsx, Blueprint.tsx, ChangeCard.tsx, UploadForm.tsx, VersionHistory.tsx
 lib/
-  db.ts, session.ts, policy.ts, errors.ts, config.ts
-  documents.ts, comparisons.ts, decisions.ts, notifications.ts
-  ai/
-    provider.ts, groq.ts, schema.ts, evidence.ts
+  client.mjs, db.ts, session.ts, policy.ts
+  documents.ts, comparisons.ts, decisions.ts
+  ai/groq.ts, ai/evidence.ts
 prisma/
-  schema.prisma, migrations/, seed.ts
+  schema.prisma, migrations/, seed.mjs
+scripts/
+  setup.mjs, connect-neon.mjs, db.mjs, live.mjs
+  integration.mjs, auth-check.mjs, browser-flow.mjs, screens.mjs
 fixtures/                      three TXT files from PRD.md
 tests/
-  access.test.ts, workflow.test.ts, parsing.test.ts
-docs/                          deployment diagram and backup screenshots
-.env.example, .gitignore, README.md
+  documents.test.ts, workflow.test.ts, parsing.test.ts, live.test.ts, sample.mjs
+docs/                          backup screenshots
+.env.example, .gitignore, README.md, memory.md, prisma.config.ts
 package.json, package-lock.json, tsconfig.json
 PRD.md, architecture.md, rules.md, Phases.md, desgin.md
 ```
 
-Add memory.md only when implementation starts. Provision each new tenant through the same idempotent seed or onboarding service. Insert configuration, project and hashed user credentials. For 100 organisations, retain one deployment, index tenant and status queries, monitor per-tenant usage and test isolation continuously.
+Provision each new tenant through the same idempotent seed or onboarding service. Insert configuration, project and hashed user credentials. For 100 organisations, retain one deployment, index tenant and status queries, monitor per-tenant usage and test isolation continuously.

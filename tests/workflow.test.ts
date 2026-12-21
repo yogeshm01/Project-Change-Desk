@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { compare, retry } from "../lib/comparisons";
 import { askGroq } from "../lib/ai/groq";
-import { changes } from "./sample";
+import { changes } from "./sample.mjs";
 import { Problem, projectFor } from "../lib/policy";
 import { changesFor, decide, alertsFor } from "../lib/decisions";
 vi.mock("../lib/ai/groq", () => ({ askGroq: vi.fn() }));

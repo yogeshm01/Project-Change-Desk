@@ -1,7 +1,7 @@
 import "dotenv/config";
 import EmbeddedPostgres from "embedded-postgres";
 import { existsSync, mkdirSync } from "node:fs";
-const url = new URL(process.env.DATABASE_URL);
+const url = new URL(process.env.TEST_DATABASE_URL);
 if (url.hostname !== "127.0.0.1") throw Error("Local DB only");
 const databaseDir = ".local/data-" + url.port;
 mkdirSync(".local", { recursive: true });

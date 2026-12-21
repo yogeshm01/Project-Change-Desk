@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "next dev --webpack --hostname 127.0.0.1 --port 3020",
     "build": "prisma generate && next build --webpack",
     "start": "next start",
     "db": "node scripts/db.mjs",
@@ -12,36 +12,43 @@
     "test": "vitest run",
     "check": "tsc --noEmit",
     "postinstall": "prisma generate",
-    "integration": "node scripts/integration.mjs"
+    "integration": "node scripts/integration.mjs",
+    "browser": "node scripts/browser-flow.mjs",
+    "e2e": "node scripts/integration.mjs --browser",
+    "live": "node scripts/live.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@prisma/client": "^6.19.3",
-    "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^18.0.10",
     "groq-sdk": "^1.6.0",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "pdf-parse": "^2.4.5",
-    "prisma": "^6.19.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3",
     "zod": "^4.6.7"
   },
   "private": true,
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "embedded-postgres": "^19.0.0-beta.20",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
-    "vitest": "^3.2.7"
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "effect": "3.22.6"
   }
 }

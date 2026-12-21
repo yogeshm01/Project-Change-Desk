@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { db } from "./db";
 import { Actor, allow, check, Problem, projectFor } from "./policy";
 
@@ -64,6 +65,22 @@ export async function extract(file: File) {
   check(text.length <= 30000, 413, "Maximum 30,000 characters.");
   return { text, bytes, mime, filename: file.name.slice(0, 200) };
 }
+export async function samplesFor(projectName: string) {
+  const all = await Promise.all(
+    ["alpha-project-a-v1", "alpha-project-a-v2", "beta-project-b-v1"].map(
+      async (name) => ({
+        name: name + ".txt",
+        text: await readFile(
+          process.cwd() + "/fixtures/" + name + ".txt",
+          "utf8",
+        ),
+      }),
+    ),
+  );
+  return all.filter(
+    (item) => fields(item.text).get("Project") === projectName + " (fictional)",
+  );
+}
 export async function upload(user: Actor, project: string, file: File) {
   allow(user, "Designer");
   const p = await projectFor(user, project);
@@ -73,6 +90,12 @@ export async function upload(user: Actor, project: string, file: File) {
     values.get("Project") === p.name + " (fictional)",
     400,
     "This brief belongs to a different project.",
+  );
+  const samples = await samplesFor(p.name);
+  check(
+    samples.some((sample) => normalize(sample.text) === normalize(data.text)),
+    400,
+    "Use the supplied synthetic assessment briefs only.",
   );
   values.delete("Project");
   const org = user.org;

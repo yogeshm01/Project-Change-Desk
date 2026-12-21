@@ -1,8 +1,8 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { createClient } from "../lib/client.mjs";
 import bcrypt from "bcryptjs";
 import { readFileSync } from "node:fs";
-const db = new PrismaClient();
+const db = createClient();
 const tenants = [
   [
     "alpha",

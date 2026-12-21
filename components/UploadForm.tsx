@@ -2,7 +2,13 @@
 import { useState } from "react";
 import { UploadCloud, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
-export default function UploadForm({ project }: { project: string }) {
+export default function UploadForm({
+  project,
+  samples,
+}: {
+  project: string;
+  samples: { name: string; text: string }[];
+}) {
   const router = useRouter();
   const [file, setFile] = useState<File>();
   const [busy, setBusy] = useState(false);
@@ -22,6 +28,10 @@ export default function UploadForm({ project }: { project: string }) {
             method: "POST",
             body: new FormData(form),
           });
+          if (res.status === 413)
+            throw Error(
+              "File exceeds the upload limit. Choose a smaller brief.",
+            );
           const result = await res.json();
           if (!res.ok) throw Error(result.error);
           setMsg("Version " + result.number + " saved.");
@@ -38,6 +48,19 @@ export default function UploadForm({ project }: { project: string }) {
       }}
     >
       <h2>Upload a brief</h2>
+      <div className="row">
+        <small>Use demo briefs only</small>
+        {samples.map((s, i) => (
+          <a
+            className="back underline"
+            key={s.name}
+            href={"data:text/plain;charset=utf-8," + encodeURIComponent(s.text)}
+            download={s.name}
+          >
+            Download V{i + 1}
+          </a>
+        ))}
+      </div>
       <label className="drop">
         {file ? <FileText /> : <UploadCloud />}
         <strong>{file?.name || "Choose a document"}</strong>
